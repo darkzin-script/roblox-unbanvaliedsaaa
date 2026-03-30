@@ -61,6 +61,8 @@ color:red;
 font-size:13px;
 }
 
+/* imagem do jogo menor e centralizada */
+
 .gameimg{
 width:220px;
 display:block;
@@ -69,19 +71,12 @@ border-radius:10px;
 box-shadow:0 0 10px rgba(0,0,0,0.6);
 }
 
-.avatar{
-width:120px;
-border-radius:10px;
-margin-top:10px;
-display:none;
-}
-
 #hacker{
 background:black;
 color:#00ff00;
 font-family:monospace;
 height:150px;
-overflow:auto;
+overflow:hidden;
 text-align:left;
 padding:10px;
 margin-top:10px;
@@ -116,19 +111,10 @@ border-radius:5px;
 </div>
 
 <div id="nick" class="hidden">
-
 <h3>Digite seu Nick do Roblox</h3>
-
-<input id="username" placeholder="Seu nick">
-
+<input placeholder="Seu nick">
 <br>
-
-<img id="avatar" class="avatar">
-
-<br>
-
-<button onclick="mostrarAvatar()">Continuar</button>
-
+<button onclick="next('game')">Continuar</button>
 </div>
 
 <div id="game" class="hidden">
@@ -186,45 +172,6 @@ document.querySelectorAll("#box > div").forEach(div => div.classList.add("hidden
 document.getElementById(id).classList.remove("hidden")
 }
 
-async function mostrarAvatar(){
-
-let nick = document.getElementById("username").value
-let avatar = document.getElementById("avatar")
-
-try{
-
-let userResponse = await fetch("https://users.roblox.com/v1/usernames/users",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-"usernames":[nick],
-"excludeBannedUsers":false
-})
-})
-
-let userData = await userResponse.json()
-
-let userId = userData.data[0].id
-
-let avatarResponse = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="+userId+"&size=420x420&format=Png&isCircular=false")
-
-let avatarData = await avatarResponse.json()
-
-avatar.src = avatarData.data[0].imageUrl
-avatar.style.display = "block"
-
-setTimeout(()=>next('game'),1500)
-
-}catch{
-
-alert("Usuário não encontrado")
-
-}
-
-}
-
 function hack(tipo){
 
 next("hackscreen")
@@ -247,9 +194,9 @@ let codigos = [
 
 let progresso = 0
 
-let interval = setInterval(()=>{
+let interval = setInterval(() => {
 
-hacker.innerHTML += codigos[Math.floor(Math.random()*codigos.length)]+"<br>"
+hacker.innerHTML += codigos[Math.floor(Math.random()*codigos.length)] + "<br>"
 hacker.scrollTop = hacker.scrollHeight
 
 progresso += 4
@@ -270,8 +217,6 @@ setTimeout(()=>resultado(tipo),1000)
 function resultado(tipo){
 
 next("resultado")
-
-let msg = document.getElementById("msg")
 
 if(tipo == "desbanir"){
 
