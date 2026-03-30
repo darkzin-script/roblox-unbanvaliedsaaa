@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Roblox Ban System</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0b0b0b;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+#box{
+background:#1a1a1a;
+padding:30px;
+border-radius:10px;
+text-align:center;
+width:420px;
+}
+
+.logo{
+width:120px;
+margin-bottom:15px;
+}
+
+input{
+width:90%;
+padding:10px;
+margin:10px;
+border-radius:5px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+border-radius:6px;
+background:#00a2ff;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#0084d1;
+}
+
+.hidden{
+display:none;
+}
+
+.info{
+color:red;
+font-size:13px;
+}
+
+.gameimg{
+width:220px;
+display:block;
+margin:15px auto;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.6);
+}
+
+.avatar{
+width:120px;
+border-radius:10px;
+margin-top:10px;
+display:none;
+}
+
+#hacker{
+background:black;
+color:#00ff00;
+font-family:monospace;
+height:150px;
+overflow:auto;
+text-align:left;
+padding:10px;
+margin-top:10px;
+}
+
+#progressbar{
+width:100%;
+background:#333;
+border-radius:5px;
+margin-top:15px;
+}
+
+#progress{
+height:15px;
+width:0%;
+background:#00ff88;
+border-radius:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="box">
+
+<img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Roblox_Logo_2022.jpg">
+
+<div id="start">
+<h2>Sistema de Recuperação</h2>
+<button onclick="next('nick')">Iniciar</button>
+</div>
+
+<div id="nick" class="hidden">
+
+<h3>Digite seu Nick do Roblox</h3>
+
+<input id="username" placeholder="Seu nick">
+
+<br>
+
+<img id="avatar" class="avatar">
+
+<br>
+
+<button onclick="mostrarAvatar()">Continuar</button>
+
+</div>
+
+<div id="game" class="hidden">
+<h3>Link do jogo em que foi banido</h3>
+<input placeholder="Link do jogo">
+<br>
+<button onclick="next('menu')">Continuar</button>
+</div>
+
+<div id="menu" class="hidden">
+
+<h3>Jogo via link: [UPD] VOLLEYBALL LEGENDS</h3>
+
+<img src="volleyball.jpg" class="gameimg">
+
+<button onclick="hack('desbanir')">Desbanir (50%)</button>
+
+<div class="info">
+50% de chance de ser desbanido para casos de banimentos permanente
+</div>
+
+<br>
+
+<button onclick="hack('reduzir')">Reduzir Banimento</button>
+
+<div class="info">
+Reduzir os dias de banimento, dia máximo para redução: 2 Dias, 20 Horas, 0 Minutos, funciona apenas para banimentos temporários
+</div>
+
+</div>
+
+<div id="hackscreen" class="hidden">
+
+<h3>Processando...</h3>
+
+<div id="progressbar">
+<div id="progress"></div>
+</div>
+
+<div id="hacker"></div>
+
+</div>
+
+<div id="resultado" class="hidden">
+<h2 id="msg"></h2>
+<button onclick="location.reload()">Tentar novamente</button>
+</div>
+
+</div>
+
+<script>
+
+function next(id){
+document.querySelectorAll("#box > div").forEach(div => div.classList.add("hidden"))
+document.getElementById(id).classList.remove("hidden")
+}
+
+async function mostrarAvatar(){
+
+let nick = document.getElementById("username").value
+let avatar = document.getElementById("avatar")
+
+try{
+
+let userResponse = await fetch("https://users.roblox.com/v1/usernames/users",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+"usernames":[nick],
+"excludeBannedUsers":false
+})
+})
+
+let userData = await userResponse.json()
+
+let userId = userData.data[0].id
+
+let avatarResponse = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="+userId+"&size=420x420&format=Png&isCircular=false")
+
+let avatarData = await avatarResponse.json()
+
+avatar.src = avatarData.data[0].imageUrl
+avatar.style.display = "block"
+
+setTimeout(()=>next('game'),1500)
+
+}catch{
+
+alert("Usuário não encontrado")
+
+}
+
+}
+
+function hack(tipo){
+
+next("hackscreen")
+
+let hacker = document.getElementById("hacker")
+let progress = document.getElementById("progress")
+
+let codigos = [
+"Conectando aos servidores...",
+"Acessando banco de dados...",
+"Bypass firewall...",
+"Extraindo informações...",
+"Verificando status do banimento...",
+"Modificando registros...",
+"Atualizando sistema...",
+"Injetando script...",
+"Roblox security bypass...",
+"Finalizando processo..."
+]
+
+let progresso = 0
+
+let interval = setInterval(()=>{
+
+hacker.innerHTML += codigos[Math.floor(Math.random()*codigos.length)]+"<br>"
+hacker.scrollTop = hacker.scrollHeight
+
+progresso += 4
+progress.style.width = progresso + "%"
+
+if(progresso >= 100){
+
+clearInterval(interval)
+
+setTimeout(()=>resultado(tipo),1000)
+
+}
+
+},200)
+
+}
+
+function resultado(tipo){
+
+next("resultado")
+
+let msg = document.getElementById("msg")
+
+if(tipo == "desbanir"){
+
+if(Math.random() < 0.5){
+msg.innerText = "✅ Banimento removido com sucesso!"
+}else{
+msg.innerText = "❌ Falha no processo. Sistema detectou erro."
+}
+
+}
+
+if(tipo == "reduzir"){
+msg.innerText = "⏳ Banimento reduzido! Agora restam apenas 24h."
+}
+
+}
+
+</script>
+
+</body>
+</html>
